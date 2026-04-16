@@ -1,0 +1,612 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Press Start 2P', monospace;
+}
+
+/* ─── HUD ─── */
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 800px;
+    max-width: 100%;
+    padding: 8px 16px;
+    background: #0a0a1a;
+    border: 3px solid #2a2a5a;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    color: #fff;
+    font-size: 10px;
+}
+
+.hearts { color: #ff4466; font-size: 18px; letter-spacing: 4px; }
+.score-box { color: #ffdd00; }
+.phase-box { color: #44ffbb; }
+
+/* ─── BOARD ─── */
+.game-board {
+    width: 800px;
+    max-width: 100%;
+    height: 400px;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #2a2a5a;
+    border-top: none;
+    border-bottom: none;
+}
+
+/* Fases */
+.phase-1 {
+    background: linear-gradient(#63c4eb, #e0f6fe);
+    border-bottom: 50px solid #2e7d32;
+}
+.phase-1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #388e3c;
+    border-top: 4px solid #1b5e20;
+}
+
+.phase-2 {
+    background: linear-gradient(#0d0033, #1a0066, #2a0088);
+    border-bottom: 50px solid #4a0080;
+}
+.phase-2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #37004d;
+    border-top: 4px solid #6a0dad;
+}
+
+.phase-3 {
+    background: linear-gradient(#1a0000, #3a0a00, #5a1000);
+    border-bottom: 50px solid #7f0000;
+}
+.phase-3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #7f0000;
+    border-top: 4px solid #ff3300;
+}
+
+/* ─── Mario ─── */
+.mario {
+    width: 80px;
+    position: absolute;
+    bottom: 50px;
+    left: 60px;
+    z-index: 10;
+    image-rendering: pixelated;
+}
+
+.mario.flip {
+    transform: scaleX(-1);
+}
+
+/* ─── Cano ─── */
+.pipe {
+    position: absolute;
+    bottom: 50px;
+    width: 70px;
+    z-index: 5;
+    image-rendering: pixelated;
+    /* posição controlada pelo JS via style.left */
+}
+
+/* ─── Nuvens ─── */
+.cloud {
+    position: absolute;
+    width: 220px;
+    z-index: 2;
+    image-rendering: pixelated;
+    /* mix-blend-mode removido - causava sumiço das nuvens */
+}
+
+.cloud-1 { top: 40px; }
+.cloud-2 { top: 110px; width: 160px; }
+
+/* ─── Animações ─── */
+@keyframes cloud-move {
+    from { right: -280px; }
+    to   { right: 110%; }
+}
+
+@keyframes pipe-move {
+    from { right: -80px; }
+    to   { right: 100%; }
+}
+
+@keyframes mario-jump {
+    0%   { bottom: 50px; }
+    40%  { bottom: 180px; }
+    55%  { bottom: 180px; }
+    100% { bottom: 50px; }
+}
+
+/* ─── Overlay de fase ─── */
+.phase-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    pointer-events: none;
+    transition: background 0.5s;
+}
+
+.phase-overlay.active {
+    background: rgba(0,0,0,0.8);
+}
+
+#phase-msg {
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+    line-height: 2;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.phase-overlay.active #phase-msg {
+    opacity: 1;
+}
+
+/* Estrelas na fase 2 */
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    z-index: 1;
+    animation: twinkle 1.5s infinite alternate;
+}
+@keyframes twinkle {
+    from { opacity: 1; }
+    to   { opacity: 0.1; }
+}
+
+/* Brasa/brasas na fase 3 */
+.ember {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ff6600;
+    z-index: 1;
+    animation: ember-rise linear infinite;
+}
+@keyframes ember-rise {
+    from { transform: translateY(0) translateX(0); opacity: 1; }
+    to   { transform: translateY(-120px) translateX(20px); opacity: 0; }
+}
+
+/* ─── Barra inferior ─── */
+.bottom-bar {
+    width: 800px;
+    max-width: 100%;
+    padding: 7px 16px;
+    background: #0a0a1a;
+    border: 3px solid #2a2a5a;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    color: #555;
+    font-size: 7px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* ─── End Screen ─── */
+.end-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+
+.end-screen.active {
+    display: flex;
+}
+
+.end-box {
+    background: #0a0a1a;
+    border: 4px solid #5533aa;
+    border-radius: 12px;
+    padding: 40px 50px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+}
+
+.end-box h2 { font-size: 22px; color: #ff4466; }
+.end-screen.win .end-box h2 { color: #44ffbb; }
+.end-box p  { font-size: 9px; color: #aaa; line-height: 2; }
+
+.restart {
+    margin-top: 8px;
+    padding: 14px 28px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    background: #5533aa;
+    color: #fff;
+    border: 3px solid #9966ff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.restart:hover { background: #7744cc; }
+
+/* ─── Controles Mobile ─── */
+.mobile-controls {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 0; right: 0;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 300;
+}
+
+@media (max-width: 700px) {
+    .mobile-controls { display: flex; }
+    .game-board { height: 300px; }
+    .mario { width: 60px; }
+    .pipe  { width: 55px; }
+    .hud   { font-size: 8px; }
+}
+
+.mobile-left { display: flex; gap: 8px; }
+
+.mbtn {
+    width: 58px; height: 58px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.35);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    font-family: 'Press Start 2P', monospace;
+}
+
+.jump-btn { width: 68px; height: 68px; font-size: 22px; }
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Press Start 2P', monospace;
+}
+
+/* ─── HUD ─── */
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 800px;
+    max-width: 100%;
+    padding: 8px 16px;
+    background: #0a0a1a;
+    border: 3px solid #2a2a5a;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    color: #fff;
+    font-size: 10px;
+}
+
+.hearts { color: #ff4466; font-size: 18px; letter-spacing: 4px; }
+.score-box { color: #ffdd00; }
+.phase-box { color: #44ffbb; }
+
+/* ─── BOARD ─── */
+.game-board {
+    width: 800px;
+    max-width: 100%;
+    height: 400px;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #2a2a5a;
+    border-top: none;
+    border-bottom: none;
+}
+
+/* Fases */
+.phase-1 {
+    background: linear-gradient(#63c4eb, #e0f6fe);
+    border-bottom: 50px solid #2e7d32;
+}
+.phase-1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #388e3c;
+    border-top: 4px solid #1b5e20;
+}
+
+.phase-2 {
+    background: linear-gradient(#0d0033, #1a0066, #2a0088);
+    border-bottom: 50px solid #4a0080;
+}
+.phase-2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #37004d;
+    border-top: 4px solid #6a0dad;
+}
+
+.phase-3 {
+    background: linear-gradient(#1a0000, #3a0a00, #5a1000);
+    border-bottom: 50px solid #7f0000;
+}
+.phase-3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50px;
+    background: #7f0000;
+    border-top: 4px solid #ff3300;
+}
+
+/* ─── Mario ─── */
+.mario {
+    width: 80px;
+    position: absolute;
+    bottom: 50px;
+    left: 60px;
+    z-index: 10;
+    image-rendering: pixelated;
+}
+
+.mario.flip {
+    transform: scaleX(-1);
+}
+
+/* ─── Cano ─── */
+.pipe {
+    position: absolute;
+    bottom: 50px;
+    width: 70px;
+    z-index: 5;
+    image-rendering: pixelated;
+}
+
+/* ─── Nuvens ─── */
+.cloud {
+    position: absolute;
+    width: 220px;
+    z-index: 2;
+    image-rendering: pixelated;
+}
+
+.cloud-1 { top: 40px; }
+.cloud-2 { top: 110px; width: 160px; }
+
+/* ─── Animações ─── */
+@keyframes cloud-move {
+    from { right: -280px; }
+    to   { right: 110%; }
+}
+
+@keyframes mario-jump {
+    0%   { bottom: 50px; }
+    40%  { bottom: 180px; }
+    55%  { bottom: 180px; }
+    100% { bottom: 50px; }
+}
+
+/* ─── Overlay de fase ─── */
+.phase-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    pointer-events: none;
+    transition: background 0.5s;
+}
+
+.phase-overlay.active {
+    background: rgba(0,0,0,0.8);
+}
+
+#phase-msg {
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+    line-height: 2;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.phase-overlay.active #phase-msg {
+    opacity: 1;
+}
+
+/* Estrelas na fase 2 */
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    z-index: 1;
+    animation: twinkle 1.5s infinite alternate;
+}
+@keyframes twinkle {
+    from { opacity: 1; }
+    to   { opacity: 0.1; }
+}
+
+/* Brasa/brasas na fase 3 */
+.ember {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ff6600;
+    z-index: 1;
+    animation: ember-rise linear infinite;
+}
+@keyframes ember-rise {
+    from { transform: translateY(0) translateX(0); opacity: 1; }
+    to   { transform: translateY(-120px) translateX(20px); opacity: 0; }
+}
+
+/* ─── Barra inferior ─── */
+.bottom-bar {
+    width: 800px;
+    max-width: 100%;
+    padding: 7px 16px;
+    background: #0a0a1a;
+    border: 3px solid #2a2a5a;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    color: #555;
+    font-size: 7px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* ─── End Screen ─── */
+.end-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+
+.end-screen.active {
+    display: flex;
+}
+
+.end-box {
+    background: #0a0a1a;
+    border: 4px solid #5533aa;
+    border-radius: 12px;
+    padding: 40px 50px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+}
+
+.end-box h2 { font-size: 22px; color: #ff4466; }
+.end-screen.win .end-box h2 { color: #44ffbb; }
+.end-box p  { font-size: 9px; color: #aaa; line-height: 2; }
+
+.restart {
+    margin-top: 8px;
+    padding: 14px 28px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    background: #5533aa;
+    color: #fff;
+    border: 3px solid #9966ff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.restart:hover { background: #7744cc; }
+
+/* ─── Controles Mobile ─── */
+.mobile-controls {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 0; right: 0;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 300;
+}
+
+@media (max-width: 700px) {
+    .mobile-controls { display: flex; }
+    .game-board { height: 300px; }
+    .mario { width: 60px; }
+    .pipe  { width: 55px; }
+    .hud   { font-size: 8px; }
+}
+
+.mobile-left { display: flex; gap: 8px; }
+
+.mbtn {
+    width: 58px; height: 58px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.35);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    font-family: 'Press Start 2P', monospace;
+}
+
+.jump-btn { width: 68px; height: 68px; font-size: 22px; }
+
+/* ESTILO DO INIMIGO */
+.enemy {
+    position: absolute;
+    bottom: 50px;
+    width: 50px;
+    z-index: 4;
+    image-rendering: pixelated;
+    display: none;
+}
